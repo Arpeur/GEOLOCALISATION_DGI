@@ -1,0 +1,450 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Géolocalisation des biens - DGI</title>
+
+    <!-- BIBLIOTHEQUE DE LA CARTE LEAFLET -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <style>
+
+        /* 1. REGLAGES GENERAUX */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fa;
+            color: #263449;
+            line-height: 1.6;
+        }
+
+        /* 2. EN-TETE */
+
+        header {
+            background: #12345a;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid #009e60;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #f28c28;
+        }
+
+        .identite {
+            font-size: 13px;
+            text-align: right;
+        }
+
+        /* 3. PRESENTATION */
+
+        .hero {
+            background: linear-gradient(120deg, #12345a, #24577b);
+            color: white;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .hero h1 {
+            font-size: 30px;
+            margin-bottom: 15px;
+        }
+
+        .hero p {
+            color: #e1eaf2;
+            max-width: 650px;
+            margin: auto;
+        }
+
+        .trait {
+            width: 65px;
+            height: 5px;
+            background: #f28c28;
+            margin: 20px auto;
+            border-radius: 5px;
+        }
+
+        /* 4. CONTENU PRINCIPAL */
+
+        main {
+            max-width: 1000px;
+            margin: -30px auto 50px;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .carte {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px #00000012;
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            color: #12345a;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #687789;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        /* 5. FORMULAIRE NCC */
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #d5dce5;
+            border-radius: 7px;
+            font-size: 16px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #009e60;
+            box-shadow: 0 0 0 3px #009e6020;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 18px;
+            border: none;
+            border-radius: 7px;
+            background: #f28c28;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #d87516;
+            transform: translateY(-2px);
+        }
+
+        #message {
+            display: none;
+            padding: 15px;
+            margin-top: 18px;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        /* 6. INFORMATION */
+
+        .information {
+            background: #eaf5ef;
+            border-left: 4px solid #009e60;
+            padding: 17px;
+            margin-top: 25px;
+            font-size: 14px;
+        }
+
+        .information strong {
+            color: #087747;
+        }
+
+        /* 7. CARTE GEOGRAPHIQUE */
+
+        #map {
+            width: 100%;
+            height: 400px;
+            border-radius: 9px;
+            border: 1px solid #dce5df;
+            z-index: 1;
+        }
+
+        .map-description {
+            color: #687789;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        /* 8. PIED DE PAGE */
+
+        footer {
+            background: #12345a;
+            color: white;
+            text-align: center;
+            padding: 25px;
+            font-size: 13px;
+        }
+
+        /* 9. ADAPTATION AUX TELEPHONES */
+
+        @media (max-width: 600px) {
+
+            header {
+                padding: 16px 20px;
+            }
+
+            .identite {
+                display: none;
+            }
+
+            .hero {
+                padding: 45px 20px;
+            }
+
+            .hero h1 {
+                font-size: 23px;
+            }
+
+            .carte {
+                padding: 22px 18px;
+            }
+
+            #map {
+                height: 320px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- EN-TETE DE LA PLATEFORME -->
+
+    <header>
+
+        <div class="logo">
+            DGI <span>| CADASTRE</span>
+        </div>
+
+        <div class="identite">
+            Direction Générale des Impôts<br>
+            Côte d'Ivoire
+        </div>
+
+    </header>
+
+
+    <!-- PRESENTATION DE LA PLATEFORME -->
+
+    <section class="hero">
+
+        <h1>
+            Géolocalisation des biens immobiliers
+        </h1>
+
+        <div class="trait"></div>
+
+        <p>
+            Retrouvez les informations cadastrales
+            et la localisation de votre bien immobilier.
+        </p>
+
+    </section>
+
+
+    <!-- CONTENU PRINCIPAL -->
+
+    <main>
+
+        <!-- FORMULAIRE DE RECHERCHE -->
+
+        <section class="carte">
+
+            <h2>Localiser mon bien immobilier</h2>
+
+            <p class="description">
+                Saisissez votre Numéro de Compte
+                Contribuable (NCC) pour commencer.
+            </p>
+
+            <form id="formulaire">
+
+                <label for="ncc">
+                    Numéro de Compte Contribuable (NCC)
+                </label>
+
+                <input
+                    type="text"
+                    id="ncc"
+                    placeholder="Saisissez votre NCC"
+                    required
+                >
+
+                <button type="submit">
+                    Rechercher mon bien
+                </button>
+
+            </form>
+
+            <div id="message"></div>
+
+            <div class="information">
+
+                <strong>Information :</strong>
+
+                Ce service vise à faciliter l'accès
+                aux informations cadastrales et à la
+                localisation des biens immobiliers.
+
+            </div>
+
+        </section>
+
+
+        <!-- CARTE INTERACTIVE -->
+
+        <section class="carte">
+
+            <h2>Carte de localisation</h2>
+
+            <p class="map-description">
+
+                Explorez la carte d'Abidjan.
+                La localisation réelle des parcelles
+                sera intégrée ultérieurement.
+
+            </p>
+
+            <div id="map"></div>
+
+        </section>
+
+    </main>
+
+
+    <!-- PIED DE PAGE -->
+
+    <footer>
+
+        Direction Générale des Impôts - Côte d'Ivoire
+
+        <p>
+            Service de géolocalisation cadastrale
+        </p>
+
+    </footer>
+
+
+    <!-- BIBLIOTHEQUE JAVASCRIPT LEAFLET -->
+
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+    </script>
+
+
+    <!-- INTERACTIONS DE LA PAGE -->
+
+    <script>
+
+        // 1. RECUPERATION DES ELEMENTS DU FORMULAIRE
+
+        const formulaire =
+            document.getElementById("formulaire");
+
+        const champNCC =
+            document.getElementById("ncc");
+
+        const message =
+            document.getElementById("message");
+
+
+        // 2. GESTION DE LA RECHERCHE
+
+        formulaire.addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            const ncc = champNCC.value.trim();
+
+            message.style.display = "block";
+
+            if (ncc === "") {
+
+                message.style.background = "#fff0ed";
+                message.style.color = "#a83220";
+
+                message.textContent =
+                    "Veuillez renseigner votre NCC.";
+
+                return;
+            }
+
+            message.style.background = "#fff5e8";
+            message.style.color = "#805014";
+
+            message.textContent =
+                "NCC saisi. La connexion sécurisée à la base de données DGI sera nécessaire pour retrouver les biens associés.";
+
+        });
+
+
+        // 3. INITIALISATION DE LA CARTE
+
+        // Coordonnées approximatives du centre d'Abidjan
+
+        const map = L.map("map").setView(
+            [5.35, -4.00],
+            11
+        );
+
+
+        // 4. AJOUT DU FOND DE CARTE OPENSTREETMAP
+
+       
+
+L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    {
+        attribution:
+            "Sources: Esri, HERE, Garmin, USGS, OpenStreetMap contributors",
+
+        maxZoom: 19
+    }
+).addTo(map);
+
+
+
+
+        // 5. MARQUEUR DE DEMONSTRATION
+
+        const marqueur = L.marker([5.35, -4.00])
+            .addTo(map);
+
+        marqueur.bindPopup(
+            "<strong>Abidjan</strong><br>Carte de démonstration. Aucune parcelle n'est identifiée ici."
+        );
+
+    </script>
+
+</body>
+</html>
+
